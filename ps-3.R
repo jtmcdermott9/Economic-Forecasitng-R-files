@@ -10,7 +10,9 @@ install.packages("devtools")
 library(devtools)
 pak::pak("TanjaZahn/ACFbands")
 library(ACFbands)
-
+library(fpp3)
+data("aus_production")
+library(tseries)
 
 
 # Problem 1
@@ -50,6 +52,60 @@ alpha <- 0.05
  
 acf_sigbands(df_inf$inf, H = m, alpha = alpha)
 
+# Problem 3 - Australian Electricity Production Data
 
-  
+# (a) - Plot the series
+
+# Create df with Quarter and Electricity Production columns only
+
+df_aus_electricity <- aus_production %>%
+  select("Quarter", "Electricity") %>%
+  drop_na()
+
+y_electricity <- ts(df_aus_electricity$Electricity, start = c(1956, 1), frequency = 4)
+
+plot(y_electricity, ylab = "Electricity Output", main = "Australia Electricity Output over Time")
+
+# Trend: the long term trend shows electricity prodution increasing
+# Seasonal pattern: there is a cyclical increase and decrease in production that
+# appears to concide with individual years. Guess: it is due to seasonal variation
+# in electricity demand.
+
+# (b) - Plot ACF of level series, first-differenced series, and seasonally-differenced
+
+acf(y_electricity) # ACF level
+
+y_fd <- y_electricity - stats::lag(y_electricity) # calculate first-difference
+
+acf(y_fd) # ACF first-difference
+
+y_sd <- y_electricity - stats::lag(y_electricity, 4)
+
+acf(y_sd)
+
+# (c) Apply an ADF and KPSS test to each series
+
+# ADF - Augmented Dicky-Fuller test
+# H0: Series has unit root -> is NOT stationary
+# H1: Series does NOT have unit root -> is stationary
+
+adf.test(y_electricity)
+
+adf.test(y_fd)
+
+adf.test(y_sd)
+
+plot(y_fd)
+plot(y_sd)
+
+# KPSS - Kwiatkowski, Phillips, Schmidt, and Schin test
+# H0: Series does NOT have unit root -> is stationary
+# H1: Series does have unit root -> is NOT stationary
+
+kpss.test(y_electricity)
+
+kpss.test(y_fd)
+
+kpss.test(y_sd)
+
   
