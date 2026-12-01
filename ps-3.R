@@ -108,4 +108,28 @@ kpss.test(y_fd)
 
 kpss.test(y_sd)
 
-  
+# Interpretation: We do not reject H0 for the level series, as we would expect given the 
+# clear increasing trend. We reject H0 for the first-difference and seasonal-difference
+# series, implying that they are in fact stationary.Meanwhile, we reject H0 for the KPSS test of
+# the level series, while failing to reject the first-difference and seasonal-difference series, in line
+# with our results from the ADF tests.
+
+# (d) - Estimate a regression with seasonal quarter dummies and a time trend
+
+# Adjust dataframe to include quarter column
+
+df_aus_electricity <- df_aus_electricity %>%
+  mutate(
+    quarter = factor(lubridate::quarter(as.Date(Quarter))),
+    trend = row_number()
+  )
+
+seasonal_fit_trend <- lm(Electricity ~ trend + quarter, data = df_aus_electricity)
+
+# Interpret: The coefficients on the seasons tell us how much higher or lower the electricity
+# production in a given season is on average relative to the trend(?). We can see that Q2 and Q3
+# have higher electricity demand than the trend on average while Q4 is lower. The intercept tells us
+# the case for Q1, which is much lower than the trend. Overall we see a strong, cyclical seasonal
+# pattern.
+
+
