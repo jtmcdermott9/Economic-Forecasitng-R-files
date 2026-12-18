@@ -6,13 +6,14 @@
 
 library(tidyverse)
 library(forecast)
-install.packages("devtools")
+#install.packages("devtools")
 library(devtools)
 pak::pak("TanjaZahn/ACFbands")
 library(ACFbands)
 library(fpp3)
 data("aus_production")
 library(tseries)
+library(urca)
 
 
 # Problem 1
@@ -48,9 +49,31 @@ stats::acf(df_inf$inf, lag.max = m)
 # The plots suggest strong serial autocorrelation. The horizontal bands 
 
 # (b)
+
 alpha <- 0.05
  
 acf_sigbands(df_inf$inf, H = m, alpha = alpha)
+
+# (c)
+
+# Log CPI: constant and linear trend
+
+adf_logcpi <- ur.df(df_inf$logCPI, type = "trend", lags = 12, selectlags = "BIC")
+summary(adf_logcpi)
+adf.test(df_inf$logCPI, k = 12)
+
+kpss_logcpi <- ur.kpss(df_inf$logCPI, type = "tau") #tau is trend - include intercept and trend
+summary(kpss_logcpi)
+
+# Monthly inflation: constant, no linear trend
+adf_inf <- ur.df(df_inf$inf, type = "drift", lags = 12, selectlags = "BIC")
+kpss_inf <- ur.kpss(df_inf$inf, type = "mu")
+
+summary(adf_inf)
+summary(kpss_inf)
+
+
+
 
 # Problem 3 - Australian Electricity Production Data
 
@@ -82,6 +105,9 @@ acf(y_fd) # ACF first-difference
 y_sd <- y_electricity - stats::lag(y_electricity, 4)
 
 acf(y_sd)
+
+autoplot(df_aus_electricity, Electricity)
+plot(diff(y_electricity, 4))
 
 # (c) Apply an ADF and KPSS test to each series
 
